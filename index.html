@@ -1,0 +1,769 @@
+
+<!DOCTYPE html>
+<html lang="en">
+  
+  
+<head>
+
+  
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cost Calculator</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f0f2f5 url('background.jpg') no-repeat center center fixed;
+    background-size: cover;
+    color: #1a1a2e;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .container { max-width: 720px; margin: 0 auto; }
+  h1 { text-align: center; margin-bottom: 24px; font-size: 1.8rem; color: #FFD700; }
+  h2 { font-size: 1.2rem; margin-bottom: 12px; color: #fff; }
+
+  /* Calculator */
+  .calc-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    margin-bottom: 24px;
+  }
+  .input-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .input-group { flex: 1; min-width: 140px; }
+  .input-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #555;
+  }
+  .input-group input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .input-group input:focus { border-color: #0f3460; }
+  .price-display-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 1rem;
+    background: #fff;
+  }
+  .btn-edit-price {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.1rem;
+    color: #0f3460;
+    margin-left: auto;
+    padding: 0 2px;
+  }
+  .total-display {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #0f3460;
+    padding: 12px 0;
+    background: #f0f4ff;
+    border-radius: 8px;
+    margin-bottom: 16px;
+  }
+  .total-display small { display: block; font-size: 0.75rem; font-weight: 400; color: #888; }
+  .btn-row { display: flex; gap: 10px; }
+  .btn {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn:hover { opacity: 0.85; }
+  .btn-primary { background: #0f3460; color: #fff; }
+  .btn-danger { background: #e94560; color: #fff; }
+  .btn-lang {
+    display: block;
+    margin: 0 auto 24px;
+    padding: 10px 24px;
+    background: #0f3460;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn-lang:hover { opacity: 0.85; }
+  .btn-lang option { background: #fff; color: #1a1a2e; }
+
+  /* Monthly Summary */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .summary-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+  #summarySection > h2 { color: #87CEEB; }
+  .summary-card h3 { font-size: 1rem; color: #1a1a2e; margin-bottom: 8px; }
+  .summary-card .stat { font-size: 0.88rem; color: #1a1a2e; margin-bottom: 4px; }
+  .summary-card .stat strong { color: #1a1a2e; }
+
+  /* History */
+  .month-group { margin-bottom: 20px; }
+  .month-group h3 {
+    font-size: 1rem;
+    color: #87CEEB;
+    margin-bottom: 8px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid #e0e0e0;
+  }
+  .entry {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fff;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .entry-info { font-size: 0.9rem; color: #333; }
+  .entry-info span { margin-right: 16px; }
+  .entry-total { font-weight: 700; color: #0f3460; font-size: 1rem; }
+  .btn-delete {
+    background: none;
+    border: 1px solid #e94560;
+    color: #e94560;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: all 0.2s;
+  }
+  .btn-delete:hover { background: #e94560; color: #fff; }
+  .btn-edit {
+    background: none;
+    border: 1px solid #0f3460;
+    color: #0f3460;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: all 0.2s;
+  }
+  .btn-edit:hover { background: #0f3460; color: #fff; }
+  .empty-msg { text-align: center; color: #999; padding: 32px 0; font-size: 0.95rem; }
+
+  /* View toggle */
+  .view-hidden { display: none; }
+
+  /* Month Grid */
+  .month-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 768px) { .month-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px) { .month-grid { grid-template-columns: 1fr; } }
+  .month-box {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    overflow: hidden;
+  }
+  .month-box:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+  .month-box.current { border: 2px solid #0f3460; }
+  .month-box-header {
+    background: #0f3460;
+    color: #fff;
+    padding: 12px 14px;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .month-box.current .month-box-header { background: #1a5276; }
+  .month-box-summary {
+    padding: 12px 14px;
+    font-size: 0.85rem;
+    color: #555;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .month-box-summary .month-total { font-weight: 700; color: #0f3460; }
+  .month-box-empty-label { color: #bbb; padding: 12px 14px; text-align: center; font-size: 0.82rem; }
+
+  /* Month Detail View */
+  .detail-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .detail-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .detail-header h2 { color: #1a1a2e; margin: 0; font-size: 1.3rem; }
+  .btn-back {
+    background: #0f3460;
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    margin-left: auto;
+  }
+  .btn-back:hover { opacity: 0.85; }
+  .detail-total {
+    margin-top: 16px;
+    padding: 12px 16px;
+    background: #f0f4ff;
+    border-radius: 8px;
+    text-align: right;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #0f3460;
+  }
+
+  /* Date Range Picker */
+  .date-range-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .date-range-bar label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #555;
+    margin-right: 4px;
+  }
+  .date-range-bar input[type="date"] {
+    padding: 6px 10px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .date-range-bar input[type="date"]:focus { border-color: #0f3460; }
+  .btn-clear-filter {
+    background: none;
+    border: 1px solid #888;
+    color: #555;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    transition: all 0.2s;
+  }
+  .btn-clear-filter:hover { background: #e0e0e0; }
+  .filtered-total {
+    margin-top: 8px;
+    padding: 10px 16px;
+    background: #fff8e1;
+    border-radius: 8px;
+    text-align: right;
+    font-weight: 700;
+    font-size: 1rem;
+    color: #e67e22;
+    border: 1px solid #f0d58e;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Main View -->
+  <div id="mainView">
+    <h1>Cost Calculator</h1>
+
+    <!-- Calculator -->
+    <div class="calc-card">
+      <div class="input-row">
+        <div class="input-group" style="min-width:100px;flex:0 0 auto;">
+          <label for="timeOfDay">Time</label>
+          <select id="timeOfDay" style="width:100%;padding:10px 12px;border:2px solid #e0e0e0;border-radius:8px;font-size:1rem;outline:none;">
+            <option value="Morning">Morning</option>
+            <option value="Evening">Evening</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="liters">Enter Liters</label>
+          <input type="number" id="liters" placeholder="0.00" min="0" step="any">
+        </div>
+        <div class="input-group">
+          <label>Price per Litre</label>
+          <div class="price-display-row">
+            ₹<span id="priceDisplay">0.00</span>
+            <span>/L</span>
+            <button type="button" class="btn-edit-price" id="editPriceBtn" title="Edit price">&#9998;</button>
+          </div>
+          <input type="number" id="price" placeholder="0.00" min="0" step="any" style="display:none;">
+        </div>
+      </div>
+      <div class="total-display">
+        <small>Total</small>
+        ₹<span id="totalDisplay">0.00</span>
+      </div>
+      <div>
+        <button class="btn btn-primary" id="saveBtn" style="width:100%;">Save Entry</button>
+      </div>
+    </div>
+
+    <select id="langToggle" class="btn-lang">
+      <option value="kn">ಕನ್ನಡ</option>
+      <option value="en">English</option>
+    </select>
+
+    <!-- Monthly Summary -->
+    <div id="summarySection"></div>
+
+    <!-- 12 Month Grid -->
+    <div id="monthGrid"></div>
+  </div>
+
+  <!-- Month Detail View -->
+  <div id="monthDetailView" class="view-hidden">
+    <div id="monthDetailContent"></div>
+  </div>
+
+</div>
+
+<script>
+const STORAGE_KEY = 'fuelCalculatorData';
+const PRICE_KEY = 'defaultPricePerLitre';
+const LANG_KEY = 'appLanguage';
+
+const translations = {
+  title:          { kn: 'ವೆಚ್ಚ ಕ್ಯಾಲ್ಕುಲೇಟರ್', en: 'Cost Calculator' },
+  time:           { kn: 'ಸಮಯ', en: 'Time' },
+  morning:        { kn: 'ಬೆಳಿಗ್ಗೆ', en: 'Morning' },
+  evening:        { kn: 'ಸಂಜೆ', en: 'Evening' },
+  enterLiters:    { kn: 'ಲೀಟರ್ ನಮೂದಿಸಿ', en: 'Enter Liters' },
+  pricePerLitre:  { kn: 'ಪ್ರತಿ ಲೀಟರ್ ಬೆಲೆ', en: 'Price per Litre' },
+  total:          { kn: 'ಒಟ್ಟು', en: 'Total' },
+  saveEntry:      { kn: 'ಉಳಿಸಿ', en: 'Save Entry' },
+  enterNewPrice:  { kn: 'ಹೊಸ ಪ್ರತಿ ಲೀಟರ್ ಬೆಲೆ ನಮೂದಿಸಿ:', en: 'Enter new price per litre:' },
+  monthlySummary: { kn: 'ಮಾಸಿಕ ಸಾರಾಂಶ', en: 'Monthly Summary' },
+  monthlyOverview:{ kn: 'ಮಾಸಿಕ ಅವಲೋಕನ', en: 'Monthly Overview' },
+  entries:        { kn: 'ನಮೂದುಗಳು', en: 'Entries' },
+  totalLiters:    { kn: 'ಒಟ್ಟು ಲೀಟರ್', en: 'Total Liters' },
+  totalCost:      { kn: 'ಒಟ್ಟು ವೆಚ್ಚ', en: 'Total Cost' },
+  noEntries:      { kn: 'ನಮೂದುಗಳಿಲ್ಲ', en: 'No entries' },
+  noEntriesYet:   { kn: 'ಇನ್ನೂ ನಮೂದುಗಳಿಲ್ಲ. ಮೇಲೆ ನಿಮ್ಮ ಮೊದಲ ಇಂಧನ ಖರೀದಿಯನ್ನು ಸೇರಿಸಿ.', en: 'No entries yet. Add your first fuel purchase above.' },
+  entry:          { kn: 'ನಮೂದು', en: 'entry' },
+  entriesPlural:  { kn: 'ನಮೂದುಗಳು', en: 'entries' },
+  back:           { kn: 'ಹಿಂದೆ', en: 'Back' },
+  from:           { kn: 'ಇಂದ', en: 'From' },
+  to:             { kn: 'ವರೆಗೆ', en: 'To' },
+  clearFilter:    { kn: 'ಫಿಲ್ಟರ್ ತೆಗೆಯಿರಿ', en: 'Clear Filter' },
+  noEntriesMonth: { kn: 'ಈ ತಿಂಗಳಿಗೆ ನಮೂದುಗಳಿಲ್ಲ.', en: 'No entries for this month.' },
+  noEntriesRange: { kn: 'ಈ ವ್ಯಾಪ್ತಿಯಲ್ಲಿ ನಮೂದುಗಳಿಲ್ಲ.', en: 'No entries in this range.' },
+  filteredTotal:  { kn: 'ಫಿಲ್ಟರ್ ಒಟ್ಟು', en: 'Filtered Total' },
+  monthlyTotal:   { kn: 'ಮಾಸಿಕ ಒಟ್ಟು', en: 'Monthly Total' },
+  clearAll:       { kn: 'ಎಲ್ಲಾ ತೆಗೆಯಿರಿ', en: 'Clear All' },
+  clearConfirm:   { kn: 'ಎಲ್ಲಾ ನಮೂದುಗಳನ್ನು ತೆಗೆಯಿರಿ', en: 'Clear all entries for' },
+  edit:           { kn: 'ಬದಲಿಸಿ', en: 'Edit' },
+  delete:         { kn: 'ಅಳಿಸಿ', en: 'Delete' }
+};
+
+const MONTH_NAMES_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MONTH_NAMES_KN = ['ಜನವರಿ','ಫೆಬ್ರವರಿ','ಮಾರ್ಚ್','ಏಪ್ರಿಲ್','ಮೇ','ಜೂನ್','ಜುಲೈ','ಆಗಸ್ಟ್','ಸೆಪ್ಟೆಂಬರ್','ಅಕ್ಟೋಬರ್','ನವೆಂಬರ್','ಡಿಸೆಂಬರ್'];
+
+let currentLang = localStorage.getItem(LANG_KEY) || 'kn';
+function t(key) { return translations[key][currentLang]; }
+function mNames() { return currentLang === 'kn' ? MONTH_NAMES_KN : MONTH_NAMES_EN; }
+
+const litersInput = document.getElementById('liters');
+const priceInput = document.getElementById('price');
+const priceDisplay = document.getElementById('priceDisplay');
+const editPriceBtn = document.getElementById('editPriceBtn');
+
+const totalDisplay = document.getElementById('totalDisplay');
+const saveBtn = document.getElementById('saveBtn');
+const summarySection = document.getElementById('summarySection');
+const langToggle = document.getElementById('langToggle');
+
+function loadData() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch { return []; }
+}
+
+function saveData(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function loadDefaultPrice() {
+  return parseFloat(localStorage.getItem(PRICE_KEY)) || 0;
+}
+function saveDefaultPrice(p) {
+  localStorage.setItem(PRICE_KEY, p.toString());
+}
+
+function calcTotal() {
+  const l = parseFloat(litersInput.value) || 0;
+  const p = parseFloat(priceInput.value) || 0;
+  totalDisplay.textContent = (l * p).toFixed(2);
+}
+
+litersInput.addEventListener('input', calcTotal);
+priceInput.addEventListener('input', calcTotal);
+
+// Load saved price on startup
+const defaultPrice = loadDefaultPrice();
+if (defaultPrice > 0) {
+  priceInput.value = defaultPrice;
+  priceDisplay.textContent = defaultPrice.toFixed(2);
+  calcTotal();
+}
+
+// Edit price button
+editPriceBtn.addEventListener('click', () => {
+  const current = loadDefaultPrice();
+  const input = prompt(t('enterNewPrice'), current || '');
+  if (input === null) return;
+  const val = parseFloat(input);
+  if (val && val > 0) {
+    saveDefaultPrice(val);
+    priceInput.value = val;
+    priceDisplay.textContent = val.toFixed(2);
+    calcTotal();
+  }
+});
+
+saveBtn.addEventListener('click', () => {
+  const liters = parseFloat(litersInput.value);
+  const pricePerLitre = parseFloat(priceInput.value);
+  if (!liters || !pricePerLitre || liters <= 0 || pricePerLitre <= 0) return;
+  const data = loadData();
+  const timeOfDay = document.getElementById('timeOfDay').value;
+  data.push({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    date: new Date().toISOString(),
+    liters,
+    pricePerLitre,
+    total: +(liters * pricePerLitre).toFixed(2),
+    timeOfDay
+  });
+  saveData(data);
+  litersInput.value = '';
+  totalDisplay.textContent = '0.00';
+  render();
+});
+
+function groupByMonth(data) {
+  const groups = {};
+  data.forEach(e => {
+    const d = new Date(e.date);
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(e);
+  });
+  return Object.entries(groups).sort((a, b) => b[0].localeCompare(a[0]));
+}
+
+function monthLabel(key) {
+  const [y, m] = key.split('-');
+  return `${mNames()[parseInt(m)-1]} ${y}`;
+}
+
+const monthGrid = document.getElementById('monthGrid');
+const mainView = document.getElementById('mainView');
+const monthDetailView = document.getElementById('monthDetailView');
+const monthDetailContent = document.getElementById('monthDetailContent');
+
+let detailDateFrom = null;
+let detailDateTo = null;
+let currentDetailMonth = null;
+
+function showMainView() {
+  detailDateFrom = null;
+  detailDateTo = null;
+  currentDetailMonth = null;
+  monthDetailView.classList.add('view-hidden');
+  mainView.classList.remove('view-hidden');
+  render();
+}
+
+function showMonthDetail(monthIndex) {
+  detailDateFrom = null;
+  detailDateTo = null;
+  currentDetailMonth = monthIndex;
+  mainView.classList.add('view-hidden');
+  monthDetailView.classList.remove('view-hidden');
+  renderMonthDetail(monthIndex);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderMonthDetail(m) {
+  const data = loadData();
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const allEntries = data.filter(e => {
+    const d = new Date(e.date);
+    return d.getFullYear() === currentYear && d.getMonth() === m;
+  });
+  const totalCost = allEntries.reduce((s, e) => s + e.total, 0);
+
+  // Default date range = full month
+  const monthFirstDay = `${currentYear}-${String(m + 1).padStart(2, '0')}-01`;
+  const lastDay = new Date(currentYear, m + 1, 0).getDate();
+  const monthLastDay = `${currentYear}-${String(m + 1).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+  const fromVal = detailDateFrom || monthFirstDay;
+  const toVal = detailDateTo || monthLastDay;
+
+  // Filter entries by date range
+  const fromDate = new Date(fromVal + 'T00:00:00');
+  const toDate = new Date(toVal + 'T23:59:59');
+  const filteredEntries = allEntries.filter(e => {
+    const d = new Date(e.date);
+    return d >= fromDate && d <= toDate;
+  });
+  const filteredCost = filteredEntries.reduce((s, e) => s + e.total, 0);
+  const isFiltered = fromVal !== monthFirstDay || toVal !== monthLastDay;
+
+  let html = '<div class="detail-card">';
+  html += '<div class="detail-header">';
+  html += `<h2>${mNames()[m]} ${currentYear}</h2>`;
+  html += `<button class="btn-back" id="backBtn">&larr; ${t('back')}</button>`;
+  html += '</div>';
+
+  // Date range picker bar
+  html += '<div class="date-range-bar">';
+  html += `<label for="dateFrom">${t('from')}</label>`;
+  html += `<input type="date" id="dateFrom" value="${fromVal}" min="${monthFirstDay}" max="${monthLastDay}">`;
+  html += `<label for="dateTo">${t('to')}</label>`;
+  html += `<input type="date" id="dateTo" value="${toVal}" min="${monthFirstDay}" max="${monthLastDay}">`;
+  if (isFiltered) {
+    html += `<button class="btn-clear-filter" id="clearFilterBtn">${t('clearFilter')}</button>`;
+  }
+  html += '</div>';
+
+  if (filteredEntries.length === 0) {
+    html += `<p class="empty-msg">${allEntries.length === 0 ? t('noEntriesMonth') : t('noEntriesRange')}</p>`;
+  } else {
+    filteredEntries.forEach(e => {
+      const d = new Date(e.date);
+      const dateStr = String(d.getDate()).padStart(2,'0') + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + d.getFullYear();
+      const timeLabel = e.timeOfDay ? (currentLang === 'kn' ? (e.timeOfDay === 'Morning' ? t('morning') : t('evening')) : e.timeOfDay) : '';
+      html += `<div class="entry">
+        <div class="entry-info">
+          <span>${timeLabel ? timeLabel + ' — ' : ''}${dateStr}</span>
+          <span>${e.liters.toFixed(2)} L</span>
+          <span>₹${e.pricePerLitre.toFixed(2)}/L</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span class="entry-total">₹${e.total.toFixed(2)}</span>
+          <button class="btn-edit" data-id="${e.id}" data-month="${m}">${t('edit')}</button>
+          <button class="btn-delete" data-id="${e.id}" data-month="${m}">${t('delete')}</button>
+        </div>
+      </div>`;
+    });
+  }
+
+  if (isFiltered && filteredEntries.length > 0) {
+    html += `<div class="filtered-total">${t('filteredTotal')} (${filteredEntries.length} ${filteredEntries.length === 1 ? t('entry') : t('entriesPlural')}): ₹${filteredCost.toFixed(2)}</div>`;
+  }
+  if (allEntries.length > 0) {
+    html += `<div class="detail-total">${t('monthlyTotal')}: ₹${totalCost.toFixed(2)}</div>`;
+    html += `<button class="btn btn-danger" id="clearMonthBtn" style="margin-top:12px;width:100%;padding:12px;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer;">${t('clearAll')}</button>`;
+  }
+
+  html += '</div>';
+  monthDetailContent.innerHTML = html;
+
+  // Event listeners
+  document.getElementById('backBtn').addEventListener('click', showMainView);
+
+  document.getElementById('dateFrom').addEventListener('change', (ev) => {
+    detailDateFrom = ev.target.value;
+    renderMonthDetail(m);
+  });
+  document.getElementById('dateTo').addEventListener('change', (ev) => {
+    detailDateTo = ev.target.value;
+    renderMonthDetail(m);
+  });
+
+  const clearFilterBtn = document.getElementById('clearFilterBtn');
+  if (clearFilterBtn) {
+    clearFilterBtn.addEventListener('click', () => {
+      detailDateFrom = null;
+      detailDateTo = null;
+      renderMonthDetail(m);
+    });
+  }
+
+  const clearMonthBtn = document.getElementById('clearMonthBtn');
+  if (clearMonthBtn) {
+    clearMonthBtn.addEventListener('click', () => {
+      if (!confirm(t('clearConfirm') + ' ' + mNames()[m] + '?')) return;
+      const data = loadData().filter(e => {
+        const d = new Date(e.date);
+        return !(d.getFullYear() === currentYear && d.getMonth() === m);
+      });
+      saveData(data);
+      renderMonthDetail(m);
+    });
+  }
+
+  monthDetailContent.querySelectorAll('.btn-edit').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const data = loadData();
+      const entry = data.find(e => e.id === btn.dataset.id);
+      if (!entry) return;
+      litersInput.value = entry.liters;
+      priceInput.value = entry.pricePerLitre;
+      calcTotal();
+      saveData(data.filter(e => e.id !== btn.dataset.id));
+      showMainView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      litersInput.focus();
+    });
+  });
+
+  monthDetailContent.querySelectorAll('.btn-delete').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const data = loadData().filter(e => e.id !== btn.dataset.id);
+      saveData(data);
+      renderMonthDetail(parseInt(btn.dataset.month));
+    });
+  });
+}
+
+function renderMonthGrid(data) {
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth();
+  const names = mNames();
+
+  let html = `<h2>${t('monthlyOverview')} — ${currentYear}</h2><div class="month-grid">`;
+  for (let m = 0; m < 12; m++) {
+    const entries = data.filter(e => {
+      const d = new Date(e.date);
+      return d.getFullYear() === currentYear && d.getMonth() === m;
+    });
+    const isCurrent = m === currentMonth;
+    const totalCost = entries.reduce((s, e) => s + e.total, 0);
+
+    html += `<div class="month-box${isCurrent ? ' current' : ''}" data-month="${m}">`;
+    html += `<div class="month-box-header">${names[m]}</div>`;
+    if (entries.length === 0) {
+      html += `<div class="month-box-empty-label">${t('noEntries')}</div>`;
+    } else {
+      html += `<div class="month-box-summary">
+        <span>${entries.length} ${entries.length === 1 ? t('entry') : t('entriesPlural')}</span>
+        <span class="month-total">₹${totalCost.toFixed(2)}</span>
+      </div>`;
+    }
+    html += '</div>';
+  }
+  html += '</div>';
+  monthGrid.innerHTML = html;
+
+  monthGrid.querySelectorAll('.month-box').forEach(box => {
+    box.addEventListener('click', () => {
+      showMonthDetail(parseInt(box.dataset.month));
+    });
+  });
+}
+
+function render() {
+  const data = loadData();
+  const groups = groupByMonth(data);
+
+  // Month grid (always show for current year)
+  renderMonthGrid(data);
+
+  // Summary
+  if (groups.length === 0) {
+    summarySection.innerHTML = `<p class="empty-msg">${t('noEntriesYet')}</p>`;
+    return;
+  }
+
+  let summaryHTML = `<h2>${t('monthlySummary')}</h2><div class="summary-grid">`;
+  groups.forEach(([key, entries]) => {
+    const totalLiters = entries.reduce((s, e) => s + e.liters, 0);
+    const totalCost = entries.reduce((s, e) => s + e.total, 0);
+    summaryHTML += `<div class="summary-card">
+      <h3>${monthLabel(key)}</h3>
+      <div class="stat">${t('entries')}: <strong>${entries.length}</strong></div>
+      <div class="stat">${t('totalLiters')}: <strong>${totalLiters.toFixed(2)}</strong></div>
+      <div class="stat">${t('totalCost')}: <strong>₹${totalCost.toFixed(2)}</strong></div>
+    </div>`;
+  });
+  summaryHTML += '</div>';
+  summarySection.innerHTML = summaryHTML;
+}
+
+function applyLang() {
+  document.title = t('title');
+  document.querySelector('#mainView > h1').textContent = t('title');
+  document.querySelector('label[for="timeOfDay"]').textContent = t('time');
+  const timeSelect = document.getElementById('timeOfDay');
+  timeSelect.options[0].textContent = t('morning');
+  timeSelect.options[1].textContent = t('evening');
+  document.querySelector('label[for="liters"]').textContent = t('enterLiters');
+  document.querySelectorAll('.input-group label').forEach(lbl => {
+    if (lbl.textContent === 'Price per Litre' || lbl.textContent === 'ಪ್ರತಿ ಲೀಟರ್ ಬೆಲೆ') {
+      lbl.textContent = t('pricePerLitre');
+    }
+  });
+  document.querySelector('.total-display small').textContent = t('total');
+  saveBtn.textContent = t('saveEntry');
+  langToggle.value = currentLang;
+  document.documentElement.lang = currentLang === 'kn' ? 'kn' : 'en';
+  render();
+  if (currentDetailMonth !== null && !monthDetailView.classList.contains('view-hidden')) {
+    renderMonthDetail(currentDetailMonth);
+  }
+}
+
+langToggle.addEventListener('change', () => {
+  currentLang = langToggle.value;
+  localStorage.setItem(LANG_KEY, currentLang);
+  applyLang();
+});
+applyLang();
+</script>
+</body>
+</html>
